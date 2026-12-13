@@ -64,7 +64,7 @@ export default {
 
         // Persist tenant for future sessions and set header globally
         try {
-          localStorage.setItem('sessly:tenant', tenant.value)
+          localStorage.setItem('theraspace:tenant', tenant.value)
           const user = await currentUser();
           authUser.value = user
           tenantUser.value = tenant.value

@@ -4,20 +4,22 @@ import { startLoading } from './useLoading.js'
 import { notify } from './useToastr.js'
 
 const STORAGE_KEYS = ['token', 'tenant', 'theme']
-const STORAGE_PREFIX = 'sessly:'
-const LEGACY_STORAGE_PREFIX = 'mindease:'
+const STORAGE_PREFIX = 'theraspace:'
+const LEGACY_STORAGE_PREFIXES = ['sessly:', 'mindease:']
 
 export function migrateLegacyStorage() {
   try {
-    STORAGE_KEYS.forEach((key) => {
-      const legacyKey = `${LEGACY_STORAGE_PREFIX}${key}`
-      const currentKey = `${STORAGE_PREFIX}${key}`
-      const legacyValue = localStorage.getItem(legacyKey)
-      if (legacyValue === null) return
-      if (localStorage.getItem(currentKey) === null) {
-        localStorage.setItem(currentKey, legacyValue)
-      }
-      localStorage.removeItem(legacyKey)
+    LEGACY_STORAGE_PREFIXES.forEach((LEGACY_STORAGE_PREFIX) => {
+      STORAGE_KEYS.forEach((key) => {
+        const legacyKey = `${LEGACY_STORAGE_PREFIX}${key}`
+        const currentKey = `${STORAGE_PREFIX}${key}`
+        const legacyValue = localStorage.getItem(legacyKey)
+        if (legacyValue === null) return
+        if (localStorage.getItem(currentKey) === null) {
+          localStorage.setItem(currentKey, legacyValue)
+        }
+        localStorage.removeItem(legacyKey)
+      })
     })
   } catch (e) {
     // ignore if storage is unavailable
@@ -118,14 +120,14 @@ export function initApi() {
   // If a token was persisted from previous session, apply it so subsequent
   // requests include Authorization automatically.
   try {
-    const token = localStorage.getItem('sessly:token')
+    const token = localStorage.getItem('theraspace:token')
     if (token) api.defaults.headers.common['Authorization'] = `Bearer ${token}`
   } catch (e) {
     // ignore if storage not available
   }
   // If a tenant was persisted, set it globally so auth checks include it
   try {
-    const stored = localStorage.getItem('sessly:tenant')
+    const stored = localStorage.getItem('theraspace:tenant')
     if (stored) api.defaults.headers.common['X-Tenant'] = stored
   } catch (e) {
     // ignore (localStorage may not be available in some environments)
@@ -136,7 +138,7 @@ export function initApi() {
     (resp) => resp,
     (err) => {
       if (err && err.response && err.response.status === 401) {
-        try { localStorage.removeItem('sessly:token') } catch (e) {}
+        try { localStorage.removeItem('theraspace:token') } catch (e) {}
         delete api.defaults.headers.common['Authorization']
         authUser.value = false
       }
@@ -178,7 +180,7 @@ export async function login({ email, password }) {
     const token = data.token || data.access_token || data.api_token || (data.data && (data.data.token || data.data.access_token))
     if (token) {
       try {
-        localStorage.setItem('sessly:token', token)
+        localStorage.setItem('theraspace:token', token)
       } catch (e) {}
       api.defaults.headers.common['Authorization'] = `Bearer ${token}`
     }
@@ -194,7 +196,7 @@ export async function logout() {
     await api.post('/api/logout')
   } finally {
     try {
-      localStorage.removeItem('sessly:token')
+      localStorage.removeItem('theraspace:token')
     } catch (e) {}
     delete api.defaults.headers.common['Authorization']
 
@@ -215,7 +217,7 @@ export async function currentUser() {
     // if 401, mark unauthenticated
     if (e && e.response && e.response.status === 401) {
       try {
-        localStorage.removeItem('sessly:token')
+        localStorage.removeItem('theraspace:token')
       } catch (err) {}
       delete api.defaults.headers.common['Authorization']
     }

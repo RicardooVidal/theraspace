@@ -8,7 +8,7 @@ const router = useRouter()
 
 onMounted(async () => {
   try {
-    const token = localStorage.getItem('sessly:token')
+    const token = localStorage.getItem('theraspace:token')
     if (!token) {
       await router.replace('/login')
       return

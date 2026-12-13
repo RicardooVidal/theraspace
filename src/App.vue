@@ -4,13 +4,13 @@
     <div class="mobile-topbar" v-if="isMobile">
       <button @click="toggleSidebar">☰</button>
       <span class="brand-div">
-        <div class="brand">Sessly</div>
+        <div class="brand">Theraspace</div>
       </span>
     </div>
 
     <aside :class="['sidebar', { open: sidebarOpen }]" v-if="checkHasTenant">
       <span class="brand-div">
-        <h1 class="brand">Sessly</h1>
+        <h1 class="brand">Theraspace</h1>
         <span>Beta</span>
       </span>
       <nav>
@@ -133,13 +133,13 @@ export default {
     const closeSidebar = () => (sidebarOpen.value = false)
 
     // Theme handling
-    const savedTheme = localStorage.getItem('sessly:theme')
+    const savedTheme = localStorage.getItem('theraspace:theme')
     const theme = ref(['default', 'pink', 'red', 'dark'].includes(savedTheme) ? savedTheme : 'default')
     const themeClass = computed(() => `theme-${theme.value}`)
     watch(theme, (value) => {
       document.documentElement.classList.remove('theme-default', 'theme-pink', 'theme-red', 'theme-dark')
       document.documentElement.classList.add(`theme-${value}`)
-      localStorage.setItem('sessly:theme', value)
+      localStorage.setItem('theraspace:theme', value)
     }, { immediate: true })
 
     const onMainClick = () => {

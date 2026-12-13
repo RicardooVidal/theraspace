@@ -66,11 +66,11 @@ router.beforeEach(async (to, from, next) => {
 
   try {
     authUser.value = await currentUser()
-    tenantUser.value = localStorage.getItem('sessly:tenant')
+    tenantUser.value = localStorage.getItem('theraspace:tenant')
   } catch (e) {
     authUser.value = false
     tenantUser.value = false
-    localStorage.removeItem('sessly:tenant')
+    localStorage.removeItem('theraspace:tenant')
   }
 
   const isAuthenticated = !!authUser.value
