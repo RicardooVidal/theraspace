@@ -161,18 +161,24 @@ export default {
       form.notes = data.notes || ''
       form.day = data.day || ''
 
-      loadMedicalRecord();
     }
 
+    let medicalRecordRequest = 0
+
     const loadMedicalRecord = async () => {
-      if (!form.patient.uuid) {
-        form.medical_record = ''
+      const request = ++medicalRecordRequest
+      const patientUuid = form.patient.uuid
+      form.medical_record = ''
+
+      if (!patientUuid) {
+        loadingMedicalRecord.value = false
         return
       }
 
       loadingMedicalRecord.value = true
       try {
-        const response = await api.get(`/api/medical-record/get-by-patient/${form.patient.uuid}`, { showLoading: false })
+        const response = await api.get(`/api/medical-record/get-by-patient/${patientUuid}`, { showLoading: false })
+        if (request !== medicalRecordRequest || patientUuid !== form.patient.uuid) return
         const medicalRecord = response.data.data?.content
         form.medical_record = medicalRecord
           ? new TextDecoder().decode(
@@ -180,11 +186,14 @@ export default {
             )
           : ''
       } catch (error) {
+        if (request !== medicalRecordRequest || patientUuid !== form.patient.uuid) return
         console.log(error.message);
         console.error('Error loading medical record:', error)
         form.medical_record = ''
       } finally {
-        loadingMedicalRecord.value = false
+        if (request === medicalRecordRequest) {
+          loadingMedicalRecord.value = false
+        }
       }
     }
 
@@ -262,14 +271,14 @@ export default {
       return options
     })
 
-    watch(() => props.modelValue, (val) => populateForm(val), { immediate: true })
-
     watch(() => form.patient.uuid, (newUuid) => {
+      loadMedicalRecord()
       if (newUuid) {
         loadPatientOptionsForAppointment()
       }
     })
 
+    watch(() => props.modelValue, (val) => populateForm(val), { immediate: true })
 
     return {
       form,
