@@ -147,7 +147,7 @@
           </button>
         </div>
 
-        <editor-content :editor="editor" />
+        <editor-content class="medical-record-editor" :editor="editor" />
 
       </div>
     </div>
@@ -447,10 +447,27 @@ export default {
   border-radius: 4px;
 }
 
-.tiptap {
-  min-height: 400px;
+.medical-record-editor {
+  max-height: 60vh;
+  max-height: min(60dvh, 640px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.medical-record-editor .tiptap {
+  min-height: min(320px, 45vh);
   padding: 20px;
   outline: none;
+  overflow-wrap: anywhere;
+}
+
+.medical-record-editor .tiptap pre {
+  white-space: pre-wrap;
+}
+
+.medical-record-editor .tiptap img {
+  max-width: 100%;
+  height: auto;
 }
 
 #button-import-medical-record {

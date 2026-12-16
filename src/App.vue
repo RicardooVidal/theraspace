@@ -1,16 +1,16 @@
 <template>
   <router-view v-if="$route.path === '/telescope'" />
-  <div v-else :class="['layout', themeClass]">
-    <div class="mobile-topbar" v-if="isMobile">
+  <div v-else :class="['layout', themeClass, { 'layout-standalone': !showNavigation }]">
+    <div class="mobile-topbar" v-if="isMobile && showNavigation">
       <button @click="toggleSidebar">☰</button>
       <span class="brand-div">
-        <div class="brand">Theraspace</div>
+        <BrandLogo class="mobile-logo" />
       </span>
     </div>
 
-    <aside :class="['sidebar', { open: sidebarOpen }]" v-if="checkHasTenant">
+    <aside :class="['sidebar', { open: sidebarOpen }]" v-if="showNavigation">
       <span class="brand-div">
-        <h1 class="brand">Theraspace</h1>
+        <BrandLogo />
         <span>Beta</span>
       </span>
       <nav>
@@ -90,7 +90,7 @@
       </div>
     </aside>
     <!-- overlay closes sidebar on mobile when open -->
-    <div v-if="isMobile && sidebarOpen" class="overlay" @click="closeSidebar"></div>
+    <div v-if="isMobile && showNavigation && sidebarOpen" class="overlay" @click="closeSidebar"></div>
 
     <main class="content" @click="onMainClick">
       <Loading v-if="isLoading" />
@@ -108,19 +108,25 @@
 <script>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import SidebarDropdown from './components/SidebarDropdown.vue'
-import {useRouter} from "vue-router";
+import BrandLogo from './components/BrandLogo.vue'
+import {useRoute, useRouter} from "vue-router";
 import {authUser, logout} from "./composables/useApi.js";
 import {hasTenant} from "./composables/useApi.js";
 import Loading from './components/Loading.vue'
 import { isLoading } from './composables/useLoading'
 
 export default {
-  components: { SidebarDropdown, Loading },
+  components: { SidebarDropdown, Loading, BrandLogo },
   setup() {
     const isMobile = ref(false)
     const sidebarOpen = ref(false)
     const router = useRouter()
+    const route = useRoute()
     const checkHasTenant = computed(() => hasTenant());
+    const showNavigation = computed(() => !!authUser.value && checkHasTenant.value && route.path !== '/login')
+    watch(showNavigation, (visible) => {
+      if (!visible) sidebarOpen.value = false
+    })
     const isRoot = computed(() => Number(authUser.value?.id) === 1)
 
     const check = () => (isMobile.value = window.innerWidth <= 768)
@@ -178,21 +184,38 @@ export default {
       }
     }
 
-    return { authUser, isMobile, sidebarOpen, toggleSidebar, closeSidebar, theme, themeClass, onMainClick, errorMessage, handleLogout, checkHasTenant, isRoot, isLoading }
+    return { authUser, isMobile, sidebarOpen, toggleSidebar, closeSidebar, theme, themeClass, onMainClick, errorMessage, handleLogout, checkHasTenant, showNavigation, isRoot, isLoading }
   },
 }
 </script>
 
 <style scoped>
+.layout.layout-standalone {
+  margin: 10px;
+  padding-left: 0;
+  padding-top: 0;
+}
+
+.layout-standalone > .content {
+  padding: 0;
+}
+
 .brand-div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   text-align: center;
   margin-bottom: 24px;
 }
 
-.brand {
-  margin: 0;
-  font-size: 22px;
-  letter-spacing: 0.5px;
+.mobile-topbar .brand-div {
+  margin-bottom: 0;
+}
+
+.mobile-logo {
+  width: 160px;
+  max-width: 55vw;
 }
 
 .sidebar nav {

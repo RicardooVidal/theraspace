@@ -1,18 +1,35 @@
 <template>
   <div class="login-page">
     <div class="login-card">
+      <BrandLogo class="login-logo" />
       <h2>Entrar</h2>
 
       <form @submit.prevent="submit">
         <label>
           Email
-          <input v-model="email" type="email" required />
+          <input v-model="email" type="email" autocomplete="username" required />
         </label>
 
-        <label>
-          Senha
-          <input v-model="password" type="password" required />
-        </label>
+        <div class="password-field">
+          <label for="login-password">Senha</label>
+          <div class="password-input">
+            <input id="login-password" v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" required />
+            <button
+              class="password-toggle"
+              type="button"
+              :aria-label="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+              :title="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+              aria-controls="login-password"
+              @click="showPassword = !showPassword"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path v-if="showPassword" d="m3 3 18 18" />
+              </svg>
+            </button>
+          </div>
+        </div>
 
         <div class="actions">
           <button class="btn" type="submit">Entrar</button>
@@ -29,15 +46,18 @@ import {onMounted, ref} from 'vue'
 import { useRouter } from 'vue-router'
 import { api, initApi, setTenant, login, currentUser } from '../composables/useApi'
 import axios from "axios";
+import BrandLogo from '../components/BrandLogo.vue'
 
 export default {
   name: 'LoginPage',
+  components: { BrandLogo },
   setup() {
     const router = useRouter()
     const companies = ref('')
     const tenant = ref('')
     const email = ref('')
     const password = ref('')
+    const showPassword = ref(false)
     const error = ref('')
 
     // ensure api is initialized (base url + withCredentials)
@@ -56,22 +76,55 @@ export default {
       }
     }
 
-    return { tenant, email, password, submit, error }
+    return { tenant, email, password, showPassword, submit, error }
   },
 }
 </script>
 
-<style>
-.login-page{display:flex;align-items:center;justify-content:center;height:100vh; padding-right: var(--sidebar-width)}
-.login-card{width:320px;padding:24px;border-radius:8px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.08)}
-.login-card h2{margin:0 0 16px}
-.login-card label{display:block;margin-bottom:12px}
-.login-card input{width:100%;padding:8px;border:1px solid var(--border);border-radius:4px}
-.actions{display:flex;justify-content:flex-end}
-
-@media (max-width: 768px){
-  .login-page{position: relative; display:flex;align-items:center;justify-content:center;} 
-  .login-card{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:400px; padding:24px; border-radius:8px; background:var(--surface); box-shadow:0 6px 18px rgba(0,0,0,.08);}
+<style scoped>
+.login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
 }
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  margin-block: auto;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgba(0,0,0,.08);
+}
+.login-card h2{margin:0 0 16px}
+.login-logo{margin-bottom:24px}
+.login-card label{display:block;margin-bottom:12px}
+.login-card input{width:100%;padding:12px;font-size:16px;border:1px solid var(--border);border-radius:4px}
+.actions{display:flex;justify-content:flex-end}
+.password-field{margin-bottom:12px}
+.password-field label{margin-bottom:0}
+.password-input{position:relative}
+.password-input input{padding-right:48px}
+.password-toggle{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  width:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+}
+.password-toggle:hover{color:var(--text);background:var(--surface-hover)}
+.password-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.password-toggle svg{width:22px;height:22px}
 
 </style>
