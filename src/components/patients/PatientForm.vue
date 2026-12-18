@@ -23,6 +23,7 @@
           v-model="form.rg"
           placeholder="RG"
           hint="Opcional"
+          :mask="maskRG"
           :error="form.errors.rg"
           @blur="form.validate('rg')"
       />
@@ -132,7 +133,7 @@
 import BaseInput from '../forms/BaseInput.vue'
 import BaseSelect from '../forms/BaseSelect.vue'
 import { useForm } from 'laravel-precognition-vue'
-import { maskCPF, maskCellphone, unmask } from '../../utils/masks.js'
+import { maskCPF, maskRG, unmaskRG, maskCellphone, unmask } from '../../utils/masks.js'
 import {maskMoney, unmaskMoney} from '../../utils/masks.js'
 import { watch } from 'vue'
 import BaseCheckbox from "../forms/BaseCheckbox.vue";
@@ -179,7 +180,7 @@ export default {
       form.create_appointments = data.create_appointments || false
       form.notify_appointment = data.notify_appointment || false
       form.document = maskCPF(data.document || '')
-      form.rg = data.rg || ''
+      form.rg = maskRG(data.rg || '')
       form.phone = maskCellphone(data.phone || '')
       form.value = parseFloat(data.value).toFixed(2).replace('.', ',') || 0
       form.gender = data.gender || ''
@@ -193,11 +194,13 @@ export default {
 
     const submit = () => {
       const originalDocument = form.document
+      const originalRG = form.rg
       const originalPhone = form.phone
       const originalValue = form.value
 
       form.value = unmaskMoney(form.value)
       form.document = unmask(form.document)
+      form.rg = unmaskRG(form.rg)
       form.phone = unmask(form.phone)
 
       form.submit({
@@ -207,11 +210,13 @@ export default {
         onError: (errors) => {
           form.value = originalValue
           form.document = originalDocument
+          form.rg = originalRG
           form.phone = originalPhone
           console.error('Validation errors:', errors)
         }
       }).catch((err) => {
         form.document = originalDocument
+        form.rg = originalRG
         form.phone = originalPhone
         form.value = originalValue
       })
@@ -223,6 +228,7 @@ export default {
       dayOptions,
       submit,
       maskCPF,
+      maskRG,
       maskCellphone,
       maskMoney,
       typeOptions,

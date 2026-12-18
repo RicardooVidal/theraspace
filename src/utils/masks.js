@@ -8,6 +8,23 @@ export function maskCPF(value) {
 }
 maskCPF.maxlength = 14
 
+// RGs antigos variam por emissor. A máscara é visual, não valida a UF.
+export function unmaskRG(value) {
+    return String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
+export function maskRG(value) {
+    const raw = unmaskRG(value).slice(0, 20)
+
+    if (/^\d{8}[0-9X]$/.test(raw)) {
+        return raw.replace(/^(\d{2})(\d{3})(\d{3})([0-9X])$/, '$1.$2.$3-$4')
+    }
+
+    // Mantém prefixos e sufixos alfabéticos sem atribuir um DV inexistente.
+    return raw.replace(/\d+/g, digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.'))
+}
+maskRG.maxlength = 26 // 20 caracteres e até seis separadores visuais.
+
 export function maskCellphone(value) {
     return value
         .replace(/\D/g, '')
