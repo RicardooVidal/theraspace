@@ -13,10 +13,18 @@
           label="CPF"
           v-model="form.document"
           placeholder="CPF"
-          required
+          hint="Opcional"
           :error="form.errors.document"
           :mask="maskCPF"
-          @blur="form.validate('document')",
+          @blur="form.validate('document')"
+      />
+      <BaseInput
+          label="RG"
+          v-model="form.rg"
+          placeholder="RG"
+          hint="Opcional"
+          :error="form.errors.rg"
+          @blur="form.validate('rg')"
       />
       <BaseInput
         label="Email"
@@ -144,6 +152,7 @@ export default {
       uuid: '',
       name: '',
       document: '',
+      rg: '',
       phone: '',
       gender: '',
       email: '',
@@ -170,6 +179,7 @@ export default {
       form.create_appointments = data.create_appointments || false
       form.notify_appointment = data.notify_appointment || false
       form.document = maskCPF(data.document || '')
+      form.rg = data.rg || ''
       form.phone = maskCellphone(data.phone || '')
       form.value = parseFloat(data.value).toFixed(2).replace('.', ',') || 0
       form.gender = data.gender || ''
