@@ -14,7 +14,7 @@
 import { ref, onMounted } from 'vue'
 import { api } from "../../composables/useApi.js"
 import SimpleTable from "../SimpleTable.vue"
-import {bool, date, gender, maskCellphone, maskCPF} from "../../utils/masks.js";
+import {bool, date, gender, maskCellphone, maskRG} from "../../utils/masks.js";
 import { useRouter } from 'vue-router'
 
 export default {
@@ -31,7 +31,7 @@ export default {
 
     const columns = [
       { key: 'name', label: 'Nome'},
-      { key: 'document', label: 'Documento', mask: maskCPF},
+      { key: 'rg', label: 'RG', mask: maskRG},
       { key: 'phone', label: 'Telefone/Celular', mask: maskCellphone},
       { key: 'email', label: 'Email'},
       { key: 'gender', label: 'Gênero' , mask: gender},

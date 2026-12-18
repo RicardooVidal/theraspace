@@ -8,6 +8,11 @@ export function maskCPF(value) {
 }
 maskCPF.maxlength = 14
 
+export function maskPostalCode(value) {
+    return String(value ?? '').replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2')
+}
+maskPostalCode.maxlength = 9
+
 // RGs antigos variam por emissor. A máscara é visual, não valida a UF.
 export function unmaskRG(value) {
     return String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')

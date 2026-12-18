@@ -28,6 +28,33 @@
           @blur="form.validate('rg')"
       />
       <BaseInput
+          label="Data de nascimento"
+          v-model="form.birth_date"
+          type="date"
+          hint="Opcional"
+          :error="form.errors.birth_date"
+          @blur="form.validate('birth_date')"
+      />
+      <fieldset class="fieldset-patient">
+        <legend>Endereço <small>(opcional)</small></legend>
+        <div class="address-grid">
+          <BaseInput label="Logradouro" v-model="form.street" :width="320"
+            :maxlength="255" :error="form.errors.street" @blur="form.validate('street')" />
+          <BaseInput label="Número" v-model="form.number" :width="120"
+            :maxlength="20" :error="form.errors.number" @blur="form.validate('number')" />
+          <BaseInput label="Complemento" v-model="form.complement" :width="220"
+            :maxlength="255" :error="form.errors.complement" @blur="form.validate('complement')" />
+          <BaseInput label="Bairro" v-model="form.neighborhood" :width="220"
+            :maxlength="100" :error="form.errors.neighborhood" @blur="form.validate('neighborhood')" />
+          <BaseInput label="CEP" v-model="form.postal_code" placeholder="00000-000" :width="140"
+            :mask="maskPostalCode" :error="form.errors.postal_code" @blur="form.validate('postal_code')" />
+          <BaseInput label="Cidade" v-model="form.city" :width="240"
+            :maxlength="100" :error="form.errors.city" @blur="form.validate('city')" />
+          <BaseSelect label="UF" v-model="form.state" :options="stateOptions" :width="110"
+            :error="form.errors.state" @blur="form.validate('state')" />
+        </div>
+      </fieldset>
+      <BaseInput
         label="Email"
         v-model="form.email"
         type="email"
@@ -97,17 +124,22 @@
         @blur="form.validate('value')"
       />
 
-      <BaseCheckbox
-          v-model="form.create_appointments"
-          label="Criar consultas automaticamente"
-          :error="form.errors.create_appointments"
-      />
+      <fieldset class="fieldset-patient">
+        <legend>Configurações <small></small></legend>
+        <div class="address-grid">
+          <BaseCheckbox
+              v-model="form.create_appointments"
+              label="Criar consultas automaticamente"
+              :error="form.errors.create_appointments"
+          />
 
-      <BaseCheckbox
-          v-model="form.notify_appointment"
-          label="Notificar pacientes sobre consultas"
-          :error="form.errors.notify_appointment"
-      />
+          <BaseCheckbox
+              v-model="form.notify_appointment"
+              label="Notificar pacientes sobre consultas"
+              :error="form.errors.notify_appointment"
+          />
+        </div>
+      </fieldset>
 
       <label class="form-row">
         <span class="label-text">Observações</span>
@@ -133,7 +165,7 @@
 import BaseInput from '../forms/BaseInput.vue'
 import BaseSelect from '../forms/BaseSelect.vue'
 import { useForm } from 'laravel-precognition-vue'
-import { maskCPF, maskRG, unmaskRG, maskCellphone, unmask } from '../../utils/masks.js'
+import { maskCPF, maskRG, unmaskRG, maskPostalCode, maskCellphone, unmask } from '../../utils/masks.js'
 import {maskMoney, unmaskMoney} from '../../utils/masks.js'
 import { watch } from 'vue'
 import BaseCheckbox from "../forms/BaseCheckbox.vue";
@@ -154,6 +186,14 @@ export default {
       name: '',
       document: '',
       rg: '',
+      birth_date: '',
+      street: '',
+      number: '',
+      complement: '',
+      neighborhood: '',
+      postal_code: '',
+      city: '',
+      state: '',
       phone: '',
       gender: '',
       email: '',
@@ -169,6 +209,12 @@ export default {
 
     const typeOptions = loadTypes();
     const timeOptions = loadTimes();
+    const stateOptions = [
+      { value: '', label: 'Selecione' },
+      ...['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
+        'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']
+        .map(value => ({ value, label: value })),
+    ]
 
     const populateForm = (data) => {
       if (!data) return
@@ -181,6 +227,14 @@ export default {
       form.notify_appointment = data.notify_appointment || false
       form.document = maskCPF(data.document || '')
       form.rg = maskRG(data.rg || '')
+      form.birth_date = data.birth_date || ''
+      form.street = data.street || ''
+      form.number = data.number || ''
+      form.complement = data.complement || ''
+      form.neighborhood = data.neighborhood || ''
+      form.postal_code = maskPostalCode(data.postal_code || '')
+      form.city = data.city || ''
+      form.state = data.state || ''
       form.phone = maskCellphone(data.phone || '')
       form.value = parseFloat(data.value).toFixed(2).replace('.', ',') || 0
       form.gender = data.gender || ''
@@ -195,12 +249,14 @@ export default {
     const submit = () => {
       const originalDocument = form.document
       const originalRG = form.rg
+      const originalPostalCode = form.postal_code
       const originalPhone = form.phone
       const originalValue = form.value
 
       form.value = unmaskMoney(form.value)
       form.document = unmask(form.document)
       form.rg = unmaskRG(form.rg)
+      form.postal_code = unmask(form.postal_code)
       form.phone = unmask(form.phone)
 
       form.submit({
@@ -211,12 +267,14 @@ export default {
           form.value = originalValue
           form.document = originalDocument
           form.rg = originalRG
+          form.postal_code = originalPostalCode
           form.phone = originalPhone
           console.error('Validation errors:', errors)
         }
       }).catch((err) => {
         form.document = originalDocument
         form.rg = originalRG
+        form.postal_code = originalPostalCode
         form.phone = originalPhone
         form.value = originalValue
       })
@@ -229,6 +287,8 @@ export default {
       submit,
       maskCPF,
       maskRG,
+      maskPostalCode,
+      stateOptions,
       maskCellphone,
       maskMoney,
       typeOptions,
@@ -237,3 +297,17 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.fieldset-patient {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.fieldset-patient legend { padding: 0 8px; font-weight: 600; }
+.fieldset-patient legend small { color: var(--muted); font-weight: normal; }
+.address-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; }
+.address-grid :deep(.form-row) { min-width: 0; margin: 0; }
+</style>
