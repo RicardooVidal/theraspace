@@ -127,7 +127,9 @@ export function type(value) {
 export function presence(value) {
     switch (value) {
         case 'present':
-            return 'Presente';
+            return 'Presente - recebido';
+        case 'pending_received':
+            return 'Pendente - recebido';
         case 'present_to_receive':
             return 'Presente - A receber';
         case 'pending':

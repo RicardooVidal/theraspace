@@ -155,7 +155,8 @@ const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
 const presenceLabels = {
   absent: 'Faltou',
   pending: 'Pendente',
-  present: 'Realizado',
+  present: 'Presente - recebido',
+  pending_received: 'Pendente - recebido',
   present_to_receive: 'Presente - A receber',
 }
 

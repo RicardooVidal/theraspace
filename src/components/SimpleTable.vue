@@ -3,7 +3,7 @@
     <label class="mobile-sort">
       Ordenar por
       <select v-model="sortColumn" @change="sortRows">
-        <option v-for="(column, index) in columns" :key="column.key" :value="index">{{ column.label }}</option>
+        <option v-for="(column, index) in columns" :key="column.key" :value="index" :disabled="column.orderable === false">{{ column.label }}</option>
       </select>
       <button type="button" @click="toggleSort" :aria-label="sortDirection === 'asc' ? 'Ordenar decrescente' : 'Ordenar crescente'">{{ sortDirection === 'asc' ? 'Crescente ↑' : 'Decrescente ↓' }}</button>
     </label>
@@ -25,7 +25,7 @@ export default {
     selectable: { type: Boolean, default: false },
     height: { type: String, default: '400px' },
   },
-  emits: ['row-click', 'action-click'],
+  emits: ['row-click', 'action-click', 'checkbox-change'],
   setup(props, { emit }) {
     const router = useRouter()
     const tableRef = ref(null)
@@ -56,11 +56,21 @@ export default {
         return
       }
 
-      const columns = props.columns.map(col => ({
+      const columns = props.columns.map((col, index) => ({
         title: col.label,
-        data: col.key,
+        data: col.type === 'checkbox' ? null : col.key,
+        orderable: col.orderable !== false,
+        searchable: col.type !== 'checkbox',
         defaultContent: '',
-        render: (value) => {
+        render: (value, type, row) => {
+          if (col.type === 'checkbox') {
+            const checked = Boolean(col.checked?.(row))
+            if (type !== 'display') return checked ? 1 : 0
+            const disabled = Boolean(col.disabled?.(row))
+            const label = typeof col.checkboxLabel === 'function' ? col.checkboxLabel(row) : col.label
+            const text = checked && typeof col.checkboxText === 'function' ? col.checkboxText(row) : ''
+            return `<label class="table-checkbox-label"><input type="checkbox" class="table-checkbox" data-checkbox-column="${index}" aria-label="${escapeHtml(label)}" aria-busy="${disabled}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}>${text ? `<span>${escapeHtml(text)}</span>` : ''}</label>`
+          }
           if (value == null) return ''
           return typeof col.mask === 'function' ? col.mask(String(value)) : escapeHtml(value)
         },
@@ -113,7 +123,7 @@ export default {
       dt = new DataTableLib(tableRef.value, options)
 
       dt.on('click', 'tbody tr', function(event) {
-        if (event.target.closest('button, a, input, select')) return
+        if (event.target.closest('button, a, input, select, .table-checkbox-label')) return
         const rowData = dt.row(this).data()
         if (rowData && props.selectable) {
           emit('row-click', rowData)
@@ -140,6 +150,18 @@ export default {
           router.push(url)
         }
       })
+
+      $(tableRef.value).on('change', '.table-checkbox', function(event) {
+        event.stopPropagation()
+        const column = props.columns[Number(this.dataset.checkboxColumn)]
+        const row = dt.row($(this).closest('tr')).data()
+        if (!column || !row) return
+        const checked = this.checked
+        // A confirmação visual só muda quando a API salvar com sucesso.
+        this.checked = Boolean(column.checked?.(row))
+        if (column.disabled?.(row)) return
+        emit('checkbox-change', { key: column.key, row, checked })
+      })
     }
 
     onMounted(() => {
@@ -151,6 +173,7 @@ export default {
     onUnmounted(() => {
       disposed = true
       if ($ && tableRef.value) $(tableRef.value).off('click', '.table-action')
+      if ($ && tableRef.value) $(tableRef.value).off('change', '.table-checkbox')
       if (dt) {
         dt.destroy()
         dt = null
@@ -182,6 +205,10 @@ export default {
 :deep(table.dataTable td) { font-size: 14px; border-bottom: 1px solid var(--border); }
 :deep(table.dataTable tbody tr:hover) { background: var(--surface-muted); }
 :deep(.table-actions) { display: flex; flex-wrap: wrap; gap: 6px; }
+:deep(.table-checkbox) { width: 22px; height: 22px; margin: 0; cursor: pointer; accent-color: var(--primary); }
+:deep(.table-checkbox-label) { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+:deep(.table-checkbox-label span) { font-size: 12px; }
+:deep(.table-checkbox:disabled) { cursor: wait; opacity: .5; }
 :deep(.table-action) { display: inline-flex; align-items: center; justify-content: center; min-height: 36px;border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; max-width: 100%; }
 :deep(.table-action:hover) { background: var(--surface-hover); }
 :deep(.table-action--danger) { color: var(--danger); border-color: var(--danger-border); }

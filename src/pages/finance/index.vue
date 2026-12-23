@@ -56,11 +56,19 @@
         </article>
 
         <article class="summary-card summary-card--primary">
-          <span class="summary-card__label">Valores Pagos</span>
+          <span class="summary-card__label">Presente - recebido</span>
           <strong class="summary-card__value">
             {{ formatCurrency(summary.paid_amount) }}
           </strong>
-          <span class="summary-card__hint">Presenças pagas no período</span>
+          <span class="summary-card__hint">Sessões realizadas e já pagas no período</span>
+        </article>
+
+        <article class="summary-card summary-card--primary">
+          <span class="summary-card__label">Pendente - recebido</span>
+          <strong class="summary-card__value">
+            {{ formatCurrency(summary.pending_received_amount) }}
+          </strong>
+          <span class="summary-card__hint">Sessões já pagas, aguardando presença</span>
         </article>
 
         <article class="summary-card summary-card--primary">
