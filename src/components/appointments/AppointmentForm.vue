@@ -252,7 +252,8 @@ export default {
     const presenceOptions = [
       { value: '', label: 'Selecione' },
       { value: 'pending', label: 'Pendente' },
-      { value: 'present', label: 'Presente' },
+      { value: 'pending_received', label: 'Pendente - recebido' },
+      { value: 'present', label: 'Presente - recebido' },
       { value: 'present_to_receive', label: 'Presente - A receber' },
       { value: 'absent', label: 'Ausente' },
     ]
